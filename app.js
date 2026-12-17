@@ -152,7 +152,6 @@ async function syncFromCloud({ showFeedback = false, checkPinOnInit = false } = 
     let categories = (catRes.data || []).map(dbToCat);
     const transactions = (txRes.data || []).map(dbToTx);
 
-    // Akun baru: buat rekening & kategori default sekali di cloud
     if (!accounts.length && !transactions.length) {
       const seedAcc = DEFAULT_ACCOUNTS.map((a) => ({
         id: genId('acc'),
@@ -242,7 +241,6 @@ async function enterApp(user, checkPinOnInit = true) {
   document.getElementById('app').classList.remove('hidden');
   document.getElementById('userEmailLabel').textContent = user.email || '-';
 
-  // Tampilkan cache lokal dulu agar terasa instan
   const cached = loadCache(user.id);
   if (cached) {
     state = cached;
@@ -364,7 +362,6 @@ function renderAll() {
   document.getElementById('monthlyIncome').textContent = formatRp(mInc);
   document.getElementById('monthlyExpense').textContent = formatRp(mExp);
 
-  // Strip akun di Beranda
   document.getElementById('accountStrip').innerHTML = state.accounts.map((a) => `
     <div class="acc-chip">
       <small>${typeLabel(a.type)}</small>
@@ -373,7 +370,6 @@ function renderAll() {
     </div>
   `).join('');
 
-  // List akun di tab Dompet
   document.getElementById('accountList').innerHTML = state.accounts.map((a) => `
     <div class="acc-row" data-edit-acc="${a.id}">
       <div>
@@ -384,7 +380,6 @@ function renderAll() {
     </div>
   `).join('');
 
-  // List kategori di tab Dompet
   const expCats = state.categories.filter((c) => c.type === 'expense');
   const incCats = state.categories.filter((c) => c.type === 'income');
   document.getElementById('expenseCategoryList').innerHTML = expCats.length
@@ -394,7 +389,6 @@ function renderAll() {
     ? incCats.map((c) => `<button type="button" class="cat-pill income" data-edit-cat="${c.id}">${escapeHtml(c.name)}</button>`).join('')
     : `<span class="muted small">Belum ada kategori pemasukan.</span>`;
 
-  // Select rekening
   const accOptions = state.accounts.map((a) => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('');
   const filterAcc = document.getElementById('filterAccount');
   const prevFilterAcc = filterAcc.value || 'all';
@@ -404,7 +398,6 @@ function renderAll() {
   document.getElementById('txAccount').innerHTML = accOptions;
   document.getElementById('txToAccount').innerHTML = accOptions;
 
-  // Select filter kategori
   const filterCat = document.getElementById('filterCategory');
   const prevFilterCat = filterCat.value || 'all';
   const uniqueCatNames = [...new Set([
@@ -415,7 +408,6 @@ function renderAll() {
     uniqueCatNames.map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
   filterCat.value = uniqueCatNames.includes(prevFilterCat) ? prevFilterCat : 'all';
 
-  // Sinkronkan tema & tombol hapus PIN
   document.getElementById('themeSelect').value = state.settings.theme || 'auto';
   document.getElementById('removePinBtn').classList.toggle('hidden', !state.settings.pinHash);
 
@@ -607,7 +599,6 @@ document.querySelectorAll('[data-close]').forEach((btn) => {
 
 document.querySelectorAll('input[name="txType"]').forEach((r) => r.addEventListener('change', () => syncTxTypeUI()));
 
-// Sinkronisasi & Logout
 document.getElementById('syncBtn').addEventListener('click', () => syncFromCloud({ showFeedback: true }));
 document.getElementById('manualSyncBtn').addEventListener('click', () => syncFromCloud({ showFeedback: true }));
 document.getElementById('logoutBtn').addEventListener('click', async () => {
@@ -616,7 +607,6 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
   exitAppToAuth();
 });
 
-// Tema
 document.getElementById('themeSelect').addEventListener('change', async (e) => {
   state.settings.theme = e.target.value;
   saveCache();
@@ -628,7 +618,6 @@ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', ()
   if ((state.settings.theme || 'auto') === 'auto') applyTheme('auto');
 });
 
-// Filter & search
 ['searchInput', 'filterType', 'filterAccount', 'filterCategory', 'filterMonth'].forEach((id) => {
   document.getElementById(id).addEventListener('input', renderTransactions);
   document.getElementById(id).addEventListener('change', renderTransactions);
@@ -642,7 +631,6 @@ document.getElementById('resetFilterBtn').addEventListener('click', () => {
   renderTransactions();
 });
 
-// Edit transaksi, rekening, kategori
 ['recentTxList', 'txList'].forEach((listId) => {
   document.getElementById(listId).addEventListener('click', (e) => {
     const item = e.target.closest('[data-edit-tx]');
@@ -671,7 +659,6 @@ document.getElementById('accountList').addEventListener('click', (e) => {
   });
 });
 
-// Simpan transaksi ke Supabase
 document.getElementById('txForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!currentUser) return;
@@ -730,7 +717,6 @@ document.getElementById('deleteTxBtn').addEventListener('click', async () => {
   showToast('Transaksi dihapus.');
 });
 
-// Simpan rekening ke Supabase
 document.getElementById('accountForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!currentUser) return;
@@ -780,7 +766,6 @@ document.getElementById('deleteAccountBtn').addEventListener('click', async () =
   showToast('Rekening dihapus.');
 });
 
-// Simpan & hapus kategori ke Supabase
 document.getElementById('categoryForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!currentUser) return;
