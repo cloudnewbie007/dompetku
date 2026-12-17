@@ -13,6 +13,33 @@
   --radius: 14px;
 }
 
+/* Mode Terang (Day) saat dipilih manual */
+:root[data-theme="light"] {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-2: #e2e8f0;
+  --border: #cbd5e1;
+  --text: #0f172a;
+  --muted: #475569;
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+}
+
+/* Mode Otomatis mengikuti pengaturan HP */
+@media (prefers-color-scheme: light) {
+  :root[data-theme="auto"],
+  :root:not([data-theme]) {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #e2e8f0;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+  }
+}
+
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
 body {
@@ -37,8 +64,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: rgba(11, 17, 32, 0.92);
-  backdrop-filter: blur(8px);
+  background: var(--surface);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -57,6 +83,7 @@ body {
   border-radius: 18px;
   padding: 18px;
   margin-bottom: 18px;
+  color: #ffffff;
 }
 .balance-label { font-size: 0.85rem; color: #bfdbfe; }
 .balance-card h2 { font-size: 2rem; margin: 4px 0 14px; letter-spacing: -0.5px; }
@@ -110,7 +137,7 @@ body {
 }
 .acc-chip small { display: block; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
 .acc-chip .acc-name { font-weight: 600; font-size: 0.9rem; margin: 2px 0; }
-.acc-chip .acc-bal { font-size: 0.92rem; color: #bfdbfe; font-weight: 600; }
+.acc-chip .acc-bal { font-size: 0.92rem; color: var(--primary); font-weight: 600; }
 
 .filter-box {
   background: var(--surface);
@@ -188,7 +215,7 @@ input:focus, select:focus { border-color: var(--primary); }
 .btn-primary { background: var(--primary); color: #fff; flex: 1; }
 .btn-primary:active { background: var(--primary-dark); }
 .btn-outline { background: transparent; border: 1px solid var(--border); }
-.btn-danger-outline { background: transparent; border: 1px solid var(--expense); color: #fda4af; }
+.btn-danger-outline { background: transparent; border: 1px solid var(--expense); color: var(--expense); }
 .btn-small {
   background: var(--primary);
   color: #fff;
@@ -199,7 +226,7 @@ input:focus, select:focus { border-color: var(--primary); }
   font-weight: 600;
   cursor: pointer;
 }
-.text-btn { background: none; border: none; color: #60a5fa; font-size: 0.85rem; cursor: pointer; }
+.text-btn { background: none; border: none; color: var(--primary); font-size: 0.85rem; cursor: pointer; }
 .icon-btn {
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -237,7 +264,7 @@ input:focus, select:focus { border-color: var(--primary); }
   max-width: 520px;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background: #0f172a;
+  background: var(--surface);
   border-top: 1px solid var(--border);
   padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
   z-index: 15;
@@ -254,7 +281,7 @@ input:focus, select:focus { border-color: var(--primary); }
   cursor: pointer;
 }
 .nav-btn small { font-size: 0.72rem; }
-.nav-btn.active { color: #60a5fa; font-weight: 600; }
+.nav-btn.active { color: var(--primary); font-weight: 600; }
 
 /* MODAL */
 .modal {
@@ -341,7 +368,7 @@ input:focus, select:focus { border-color: var(--primary); }
   border: 2px solid var(--muted);
 }
 .pin-dots span.filled { background: var(--primary); border-color: var(--primary); }
-.pin-error { color: #fda4af; font-size: 0.82rem; min-height: 18px; margin-bottom: 12px; }
+.pin-error { color: var(--expense); font-size: 0.82rem; min-height: 18px; margin-bottom: 12px; }
 .numpad {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -357,7 +384,7 @@ input:focus, select:focus { border-color: var(--primary); }
   font-weight: 600;
   cursor: pointer;
 }
-.numpad button:active { background: var(--primary); }
+.numpad button:active { background: var(--primary); color: #fff; }
 .numpad .num-alt { font-size: 1rem; color: var(--muted); }
 
 .toast {
@@ -365,12 +392,12 @@ input:focus, select:focus { border-color: var(--primary); }
   bottom: 80px;
   left: 50%;
   transform: translateX(-50%);
-  background: #1e293b;
+  background: var(--surface-2);
   border: 1px solid var(--border);
-  color: #f8fafc;
+  color: var(--text);
   padding: 10px 16px;
   border-radius: 999px;
   font-size: 0.85rem;
   z-index: 120;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
 }

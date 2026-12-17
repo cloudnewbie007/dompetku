@@ -7,7 +7,7 @@ const DEFAULT_DATA = {
     { id: 'acc_gopay', name: 'GoPay', type: 'ewallet', initialBalance: 0 }
   ],
   transactions: [],
-  settings: { pinHash: null }
+  settings: { pinHash: null, theme: 'auto' }
 };
 
 let state = loadData();
@@ -24,7 +24,10 @@ function loadData() {
     return {
       accounts: Array.isArray(parsed.accounts) ? parsed.accounts : structuredClone(DEFAULT_DATA.accounts),
       transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
-      settings: parsed.settings || { pinHash: null }
+      settings: {
+        pinHash: parsed.settings?.pinHash || null,
+        theme: parsed.settings?.theme || 'auto'
+      }
     };
   } catch {
     return structuredClone(DEFAULT_DATA);
@@ -33,6 +36,17 @@ function loadData() {
 
 function saveData() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function applyTheme(theme) {
+  const valid = ['auto', 'light', 'dark'].includes(theme) ? theme : 'auto';
+  document.documentElement.setAttribute('data-theme', valid);
+
+  const isLight =
+    valid === 'light' ||
+    (valid === 'auto' && window.matchMedia('(prefers-color-scheme: light)').matches);
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute('content', isLight ? '#ffffff' : '#0f172a');
 }
 
 function genId(prefix = 'id') {
@@ -143,7 +157,8 @@ function renderAll() {
   document.getElementById('txAccount').innerHTML = accOptions;
   document.getElementById('txToAccount').innerHTML = accOptions;
 
-  // Toggle tombol hapus PIN
+  // Sinkronkan tema & tombol hapus PIN
+  document.getElementById('themeSelect').value = state.settings.theme || 'auto';
   document.getElementById('removePinBtn').classList.toggle('hidden', !state.settings.pinHash);
 
   renderTransactions();
@@ -318,6 +333,18 @@ document.querySelectorAll('[data-close]').forEach((btn) => {
 
 document.querySelectorAll('input[name="txType"]').forEach((r) => r.addEventListener('change', syncTxTypeUI));
 
+// Tema
+document.getElementById('themeSelect').addEventListener('change', (e) => {
+  state.settings.theme = e.target.value;
+  saveData();
+  applyTheme(state.settings.theme);
+  showToast('Tema diperbarui.');
+});
+
+window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+  if ((state.settings.theme || 'auto') === 'auto') applyTheme('auto');
+});
+
 // Filter & search
 ['searchInput', 'filterType', 'filterAccount', 'filterMonth'].forEach((id) => {
   document.getElementById(id).addEventListener('input', renderTransactions);
@@ -485,9 +512,13 @@ document.getElementById('importInput').addEventListener('change', (e) => {
       state = {
         accounts: data.accounts,
         transactions: data.transactions,
-        settings: data.settings || { pinHash: null }
+        settings: {
+          pinHash: data.settings?.pinHash || null,
+          theme: data.settings?.theme || 'auto'
+        }
       };
       saveData();
+      applyTheme(state.settings.theme);
       renderAll();
       showToast('Data berhasil dipulihkan.');
     } catch {
@@ -502,11 +533,13 @@ document.getElementById('resetAllBtn').addEventListener('click', () => {
   if (!confirm('Yakin hapus SEMUA data? Pastikan sudah backup JSON.')) return;
   state = structuredClone(DEFAULT_DATA);
   saveData();
+  applyTheme(state.settings.theme);
   renderAll();
   showToast('Semua data direset.');
 });
 
 // ---------- INIT ----------
+applyTheme(state.settings.theme || 'auto');
 renderAll();
 if (state.settings.pinHash) openPinScreen('unlock');
 
