@@ -12,6 +12,33 @@
 </head>
 <body>
 
+  <!-- LAYAR LOGIN / DAFTAR -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-logo">💼</div>
+      <h1>DompetKu</h1>
+      <p class="muted small">Catatan keuangan pribadi dengan sinkronisasi cloud antar perangkat.</p>
+
+      <div class="auth-tabs">
+        <button type="button" id="authTabLogin" class="auth-tab active">Masuk</button>
+        <button type="button" id="authTabRegister" class="auth-tab">Daftar</button>
+      </div>
+
+      <form id="authForm">
+        <div class="field">
+          <label for="authEmail">Email</label>
+          <input type="email" id="authEmail" placeholder="nama@email.com" autocomplete="email" required />
+        </div>
+        <div class="field">
+          <label for="authPassword">Password</label>
+          <input type="password" id="authPassword" placeholder="Minimal 8 karakter" autocomplete="current-password" minlength="6" required />
+        </div>
+        <p id="authMessage" class="auth-msg"></p>
+        <button type="submit" id="authSubmitBtn" class="btn btn-primary" style="width:100%; margin-top:6px;">Masuk</button>
+      </form>
+    </div>
+  </div>
+
   <!-- LAYAR KUNCI PIN -->
   <div id="pinScreen" class="pin-screen hidden">
     <div class="pin-card">
@@ -40,13 +67,16 @@
   </div>
 
   <!-- APLIKASI UTAMA -->
-  <div id="app" class="app">
+  <div id="app" class="app hidden">
     <header class="topbar">
       <div>
         <h1 id="pageTitle">DompetKu</h1>
         <small id="pageSubtitle" class="muted">Ringkasan Keuangan Pribadi</small>
       </div>
-      <button id="lockNowBtn" class="icon-btn" title="Kunci Sekarang">🔒</button>
+      <div class="topbar-actions">
+        <button id="syncBtn" class="icon-btn" title="Sinkronkan Data">🔄</button>
+        <button id="lockNowBtn" class="icon-btn" title="Kunci Sekarang">🔒</button>
+      </div>
     </header>
 
     <!-- TAB 1: BERANDA -->
@@ -141,6 +171,15 @@
     <!-- TAB 4: SETELAN -->
     <main id="tab-settings" class="tab-view">
       <section class="section card">
+        <h3>Akun Cloud</h3>
+        <p class="muted small">Login sebagai: <strong id="userEmailLabel">-</strong></p>
+        <div class="btn-group">
+          <button class="btn" id="manualSyncBtn">Sinkronkan Sekarang</button>
+          <button class="btn btn-danger-outline" id="logoutBtn">Keluar (Logout)</button>
+        </div>
+      </section>
+
+      <section class="section card">
         <h3>Tampilan (Tema)</h3>
         <p class="muted small">Pilih mode terang, gelap, atau ikuti otomatis pengaturan HP.</p>
         <div class="field" style="margin-top: 10px; margin-bottom: 0;">
@@ -154,7 +193,7 @@
 
       <section class="section card">
         <h3>Keamanan (PIN Pribadi)</h3>
-        <p class="muted small">Aktifkan 4 digit PIN untuk mengunci aplikasi saat dibuka.</p>
+        <p class="muted small">Aktifkan 4 digit PIN untuk mengunci aplikasi saat dibuka di perangkat ini.</p>
         <div class="btn-group">
           <button class="btn" id="setPinBtn">Atur / Ganti PIN</button>
           <button class="btn btn-danger-outline hidden" id="removePinBtn">Hapus PIN</button>
@@ -163,7 +202,7 @@
 
       <section class="section card">
         <h3>Backup & Restore Data</h3>
-        <p class="muted small">Simpan cadangan file JSON agar rekening, kategori, dan transaksi aman jika ganti HP atau hapus cache browser.</p>
+        <p class="muted small">Download cadangan JSON dari akunmu, atau restore file backup lama ke akun cloud ini.</p>
         <div class="btn-group">
           <button class="btn" id="exportBtn">Download Backup (.json)</button>
           <label class="btn btn-outline file-label">
@@ -171,12 +210,6 @@
             <input type="file" id="importInput" accept="application/json" hidden />
           </label>
         </div>
-      </section>
-
-      <section class="section card danger-zone">
-        <h3>Reset Data</h3>
-        <p class="muted small">Menghapus seluruh rekening, kategori kustom, dan transaksi di perangkat ini.</p>
-        <button class="btn btn-danger-outline" id="resetAllBtn">Hapus Semua Data</button>
       </section>
     </main>
 
@@ -319,6 +352,8 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./app.js"></script>
 </body>
 </html>
