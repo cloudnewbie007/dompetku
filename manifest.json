@@ -1,0 +1,22 @@
+{
+  "name": "DompetKu - Catatan Keuangan",
+  "short_name": "DompetKu",
+  "description": "Aplikasi catatan keuangan pribadi offline multi-rekening",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%232563eb'/%3E%3Crect x='36' y='52' width='120' height='88' rx='16' fill='white'/%3E%3Crect x='108' y='82' width='56' height='28' rx='10' fill='%230f172a'/%3E%3Ccircle cx='124' cy='96' r='5' fill='%2338bdf8'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%232563eb'/%3E%3Crect x='96' y='136' width='320' height='240' rx='40' fill='white'/%3E%3Crect x='288' y='216' width='148' height='80' rx='24' fill='%230f172a'/%3E%3Ccircle cx='330' cy='256' r='14' fill='%2338bdf8'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}

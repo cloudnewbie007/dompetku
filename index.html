@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>DompetKu</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+
+  <!-- LAYAR KUNCI PIN -->
+  <div id="pinScreen" class="pin-screen hidden">
+    <div class="pin-card">
+      <div class="pin-logo">🔒</div>
+      <h2 id="pinTitle">Masukkan PIN</h2>
+      <p id="pinSubtitle" class="muted">Masukkan PIN pribadi untuk membuka DompetKu</p>
+      <div id="pinDots" class="pin-dots">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <p id="pinError" class="pin-error"></p>
+      <div class="numpad">
+        <button data-num="1">1</button>
+        <button data-num="2">2</button>
+        <button data-num="3">3</button>
+        <button data-num="4">4</button>
+        <button data-num="5">5</button>
+        <button data-num="6">6</button>
+        <button data-num="7">7</button>
+        <button data-num="8">8</button>
+        <button data-num="9">9</button>
+        <button data-action="clear" class="num-alt">C</button>
+        <button data-num="0">0</button>
+        <button data-action="back" class="num-alt">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APLIKASI UTAMA -->
+  <div id="app" class="app">
+    <header class="topbar">
+      <div>
+        <h1>DompetKu</h1>
+        <small class="muted">Catatan Keuangan Offline</small>
+      </div>
+      <button id="lockNowBtn" class="icon-btn" title="Kunci Sekarang">🔒</button>
+    </header>
+
+    <!-- TAB 1: BERANDA & TRANSAKSI -->
+    <main id="tab-home" class="tab-view active">
+      <section class="balance-card">
+        <span class="balance-label">Total Saldo</span>
+        <h2 id="totalBalance">Rp 0</h2>
+        <div class="summary-row">
+          <div class="summary-item income">
+            <span>Pemasukan (Bulan ini)</span>
+            <strong id="monthlyIncome">Rp 0</strong>
+          </div>
+          <div class="summary-item expense">
+            <span>Pengeluaran (Bulan ini)</span>
+            <strong id="monthlyExpense">Rp 0</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h3>Rekening & Dompet</h3>
+          <button class="text-btn" id="gotoAccountsBtn">Kelola</button>
+        </div>
+        <div id="accountStrip" class="account-strip"></div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h3>Riwayat Transaksi</h3>
+          <span id="txCount" class="muted">0 item</span>
+        </div>
+
+        <div class="filter-box">
+          <input type="search" id="searchInput" placeholder="Cari catatan, kategori, nominal..." />
+          <div class="filter-row">
+            <select id="filterType">
+              <option value="all">Semua Jenis</option>
+              <option value="expense">Pengeluaran</option>
+              <option value="income">Pemasukan</option>
+              <option value="transfer">Transfer</option>
+            </select>
+            <select id="filterAccount">
+              <option value="all">Semua Akun</option>
+            </select>
+            <input type="month" id="filterMonth" />
+          </div>
+        </div>
+
+        <div id="txList" class="tx-list"></div>
+      </section>
+    </main>
+
+    <!-- TAB 2: AKUN & PENGATURAN -->
+    <main id="tab-settings" class="tab-view">
+      <section class="section">
+        <div class="section-head">
+          <h3>Daftar Rekening / Dompet</h3>
+          <button class="btn-small" id="openAddAccountBtn">+ Tambah</button>
+        </div>
+        <div id="accountList" class="account-list"></div>
+      </section>
+
+      <section class="section card">
+        <h3>Keamanan (PIN Pribadi)</h3>
+        <p class="muted small">Default: tanpa PIN. Aktifkan 4 digit PIN untuk mengunci aplikasi saat dibuka.</p>
+        <div class="btn-group">
+          <button class="btn" id="setPinBtn">Atur / Ganti PIN</button>
+          <button class="btn btn-danger-outline hidden" id="removePinBtn">Hapus PIN</button>
+        </div>
+      </section>
+
+      <section class="section card">
+        <h3>Backup & Restore Data</h3>
+        <p class="muted small">Simpan cadangan file JSON agar data aman jika ganti HP atau hapus cache browser.</p>
+        <div class="btn-group">
+          <button class="btn" id="exportBtn">Download Backup (.json)</button>
+          <label class="btn btn-outline file-label">
+            Restore Backup
+            <input type="file" id="importInput" accept="application/json" hidden />
+          </label>
+        </div>
+      </section>
+
+      <section class="section card danger-zone">
+        <h3>Reset Data</h3>
+        <p class="muted small">Menghapus seluruh rekening dan transaksi di perangkat ini.</p>
+        <button class="btn btn-danger-outline" id="resetAllBtn">Hapus Semua Data</button>
+      </section>
+    </main>
+
+    <!-- TOMBOL TAMBAH TRANSAKSI -->
+    <button id="fabAddTx" class="fab" title="Tambah Transaksi">+</button>
+
+    <!-- NAVIGASI BAWAH -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="tab-home">
+        <span>🏠</span>
+        <small>Beranda</small>
+      </button>
+      <button class="nav-btn" data-tab="tab-settings">
+        <span>⚙️</span>
+        <small>Akun & Setelan</small>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL TRANSAKSI -->
+  <div id="txModal" class="modal hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="txModalTitle">Tambah Transaksi</h3>
+        <button class="icon-btn" data-close="txModal">✕</button>
+      </div>
+      <form id="txForm">
+        <input type="hidden" id="txId" />
+        <div class="field">
+          <label>Jenis</label>
+          <div class="segmented">
+            <input type="radio" name="txType" id="typeExpense" value="expense" checked />
+            <label for="typeExpense">Keluar</label>
+            <input type="radio" name="txType" id="typeIncome" value="income" />
+            <label for="typeIncome">Masuk</label>
+            <input type="radio" name="txType" id="typeTransfer" value="transfer" />
+            <label for="typeTransfer">Transfer</label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="txAmount">Nominal (Rp)</label>
+          <input type="number" id="txAmount" min="1" step="any" placeholder="Contoh: 25000" required />
+        </div>
+        <div class="field">
+          <label for="txAccount" id="txAccountLabel">Rekening / Dompet</label>
+          <select id="txAccount" required></select>
+        </div>
+        <div class="field hidden" id="txToAccountWrap">
+          <label for="txToAccount">Ke Rekening Tujuan</label>
+          <select id="txToAccount"></select>
+        </div>
+        <div class="field" id="txCategoryWrap">
+          <label for="txCategory">Kategori</label>
+          <input type="text" id="txCategory" list="categoryList" placeholder="Makan, Transport, Gaji..." />
+          <datalist id="categoryList">
+            <option value="Makan & Minum"></option>
+            <option value="Transport"></option>
+            <option value="Belanja"></option>
+            <option value="Tagihan"></option>
+            <option value="Hiburan"></option>
+            <option value="Gaji"></option>
+            <option value="Bonus"></option>
+            <option value="Lainnya"></option>
+          </datalist>
+        </div>
+        <div class="field">
+          <label for="txDate">Tanggal & Jam</label>
+          <input type="datetime-local" id="txDate" required />
+        </div>
+        <div class="field">
+          <label for="txNote">Catatan</label>
+          <input type="text" id="txNote" placeholder="Keterangan singkat (opsional)" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-danger-outline hidden" id="deleteTxBtn">Hapus</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL REKENING -->
+  <div id="accountModal" class="modal hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="accountModalTitle">Tambah Rekening</h3>
+        <button class="icon-btn" data-close="accountModal">✕</button>
+      </div>
+      <form id="accountForm">
+        <input type="hidden" id="accId" />
+        <div class="field">
+          <label for="accName">Nama Rekening / Dompet</label>
+          <input type="text" id="accName" placeholder="Contoh: BCA, GoPay, Cash" required />
+        </div>
+        <div class="field">
+          <label for="accType">Jenis</label>
+          <select id="accType" required>
+            <option value="bank">Bank</option>
+            <option value="ewallet">E-Wallet</option>
+            <option value="cash">Cash / Tunai</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="accInitial">Saldo Awal (Rp)</label>
+          <input type="number" id="accInitial" step="any" value="0" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-danger-outline hidden" id="deleteAccountBtn">Hapus</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
