@@ -74,7 +74,17 @@ body {
   padding: 24px 20px;
   text-align: center;
 }
-.auth-logo { font-size: 2.5rem; margin-bottom: 6px; }
+.auth-logo, .pin-logo {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 10px;
+  border-radius: 18px;
+  background: rgba(59, 130, 246, 0.14);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 .auth-card h1 { font-size: 1.5rem; margin-bottom: 4px; }
 .auth-tabs {
   display: grid;
@@ -174,6 +184,7 @@ body {
 }
 .card h3 { font-size: 0.98rem; margin-bottom: 4px; }
 
+/* STRIP REKENING & BADGE LOGO OTOMATIS */
 .account-strip {
   display: flex;
   gap: 10px;
@@ -183,17 +194,51 @@ body {
 .account-strip::-webkit-scrollbar { display: none; }
 .acc-chip {
   flex: 0 0 auto;
-  min-width: 132px;
+  min-width: 148px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 10px 12px;
+  border-radius: 14px;
+  padding: 11px 12px;
 }
-.acc-chip small { display: block; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
-.acc-chip .acc-name { font-weight: 600; font-size: 0.92rem; margin: 2px 0; }
-.acc-chip .acc-bal { font-size: 0.92rem; color: var(--primary); font-weight: 600; }
+.acc-chip-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.acc-chip small { display: block; font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
+.acc-chip .acc-name { font-weight: 600; font-size: 0.9rem; line-height: 1.2; }
+.acc-chip .acc-bal { font-size: 0.94rem; color: var(--primary); font-weight: 700; }
 
-/* KATEGORI GRID */
+.acc-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  color: #ffffff;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+}
+.acc-badge.lg {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  font-size: 0.72rem;
+}
+
+.acc-row-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+/* KATEGORI GRID & IKON */
 .cat-group-label {
   font-size: 0.75rem;
   font-weight: 600;
@@ -207,15 +252,80 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 999px;
-  padding: 8px 14px;
-  font-size: 0.85rem;
+  padding: 7px 13px 7px 9px;
+  font-size: 0.84rem;
   font-weight: 500;
   color: var(--text);
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 .cat-pill.expense { border-left: 3px solid var(--expense); }
 .cat-pill.income { border-left: 3px solid var(--income); }
 .cat-pill:active { background: var(--surface-2); }
+.cat-pill-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text);
+}
+.cat-pill.expense .cat-pill-ico { color: var(--expense); }
+.cat-pill.income .cat-pill-ico { color: var(--income); }
+
+/* ICON PICKER DI MODAL KATEGORI */
+.icon-picker {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+.icon-pick-btn {
+  height: 44px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  font-size: 0.62rem;
+  font-weight: 600;
+}
+.icon-pick-btn.active {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* QUICK CHIPS TRANSFER / TOP UP / TARIK TUNAI */
+.chip-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.quick-chip {
+  padding: 8px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+}
+.quick-chip.active {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: var(--transfer);
+  color: var(--transfer);
+}
 
 /* FILTER */
 .filter-box {
@@ -248,8 +358,8 @@ input:focus, select:focus { border-color: var(--primary); }
 .tx-item, .acc-row {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px;
+  border-radius: 13px;
+  padding: 11px 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -258,10 +368,32 @@ input:focus, select:focus { border-color: var(--primary); }
 }
 .tx-item:active, .acc-row:active { background: var(--surface-2); }
 
+.tx-row-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  flex: 1;
+}
+.tx-ico-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.tx-ico-badge.income { background: rgba(16, 185, 129, 0.14); color: var(--income); }
+.tx-ico-badge.expense { background: rgba(244, 63, 94, 0.14); color: var(--expense); }
+.tx-ico-badge.transfer { background: rgba(56, 189, 248, 0.14); color: var(--transfer); }
+
 .tx-left { min-width: 0; }
-.tx-title { font-weight: 600; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tx-meta { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
-.tx-amount { font-weight: 700; font-size: 0.95rem; white-space: nowrap; }
+.tx-title { font-weight: 600; font-size: 0.91rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tx-meta { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+.tx-amount { font-weight: 700; font-size: 0.93rem; white-space: nowrap; }
 .tx-amount.income { color: var(--income); }
 .tx-amount.expense { color: var(--expense); }
 .tx-amount.transfer { color: var(--transfer); }
@@ -312,10 +444,13 @@ input:focus, select:focus { border-color: var(--primary); }
   border-radius: 10px;
   cursor: pointer;
   font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .file-label { display: inline-flex; align-items: center; }
 
-/* NAVIGASI BAWAH 4 TAB + TOMBOL + TENGAH */
+/* NAVIGASI BAWAH MODERN (4 TAB + TOMBOL + TENGAH) */
 .bottom-nav {
   position: fixed;
   bottom: 0;
@@ -328,7 +463,7 @@ input:focus, select:focus { border-color: var(--primary); }
   align-items: center;
   background: var(--surface);
   border-top: 1px solid var(--border);
-  padding: 6px 6px calc(8px + env(safe-area-inset-bottom));
+  padding: 7px 8px calc(9px + env(safe-area-inset-bottom));
   z-index: 20;
   box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.14);
 }
@@ -339,32 +474,39 @@ input:focus, select:focus { border-color: var(--primary); }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
   padding: 6px 2px;
   border-radius: 10px;
   cursor: pointer;
+  transition: color 0.15s ease;
 }
-.nav-ico { font-size: 1.15rem; line-height: 1.2; }
-.nav-btn small { font-size: 0.7rem; }
-.nav-btn.active { color: var(--primary); font-weight: 600; }
+.nav-ico {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+.nav-btn small { font-size: 0.69rem; font-weight: 500; }
+.nav-btn.active { color: var(--primary); }
+.nav-btn.active small { font-weight: 700; }
 
 .nav-fab {
-  width: 50px;
-  height: 50px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
   border: 3px solid var(--surface);
   background: var(--primary);
   color: #fff;
-  font-size: 1.7rem;
-  line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: -22px 6px 0;
+  margin: -24px 6px 0;
   box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
   cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
 }
-.nav-fab:active { background: var(--primary-dark); transform: scale(0.96); }
+.nav-fab:active { background: var(--primary-dark); transform: scale(0.95); }
 
 /* MODAL */
 .modal {
@@ -436,7 +578,6 @@ input:focus, select:focus { border-color: var(--primary); }
   padding: 20px;
 }
 .pin-card { width: 100%; max-width: 320px; text-align: center; }
-.pin-logo { font-size: 2.2rem; margin-bottom: 8px; }
 .pin-dots { display: flex; justify-content: center; gap: 14px; margin: 20px 0 10px; }
 .pin-dots span {
   width: 14px;

@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>DompetKu</title>
@@ -15,7 +16,12 @@
   <!-- LAYAR LOGIN / DAFTAR -->
   <div id="authScreen" class="auth-screen">
     <div class="auth-card">
-      <div class="auth-logo">💼</div>
+      <div class="auth-logo">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+          <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+        </svg>
+      </div>
       <h1>DompetKu</h1>
       <p class="muted small">Catatan keuangan pribadi dengan sinkronisasi cloud antar perangkat.</p>
 
@@ -42,7 +48,12 @@
   <!-- LAYAR KUNCI PIN -->
   <div id="pinScreen" class="pin-screen hidden">
     <div class="pin-card">
-      <div class="pin-logo">🔒</div>
+      <div class="pin-logo">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
       <h2 id="pinTitle">Masukkan PIN</h2>
       <p id="pinSubtitle" class="muted">Masukkan PIN pribadi untuk membuka DompetKu</p>
       <div id="pinDots" class="pin-dots">
@@ -74,8 +85,18 @@
         <small id="pageSubtitle" class="muted">Ringkasan Keuangan Pribadi</small>
       </div>
       <div class="topbar-actions">
-        <button id="syncBtn" class="icon-btn" title="Sinkronkan Data">🔄</button>
-        <button id="lockNowBtn" class="icon-btn" title="Kunci Sekarang">🔒</button>
+        <button id="syncBtn" class="icon-btn" title="Sinkronkan Data" aria-label="Sinkronkan Data">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+            <path d="M21 3v5h-5"/>
+          </svg>
+        </button>
+        <button id="lockNowBtn" class="icon-btn" title="Kunci Sekarang" aria-label="Kunci Sekarang">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </button>
       </div>
     </header>
 
@@ -123,7 +144,7 @@
               <option value="all">Semua Jenis</option>
               <option value="expense">Pengeluaran</option>
               <option value="income">Pemasukan</option>
-              <option value="transfer">Transfer</option>
+              <option value="transfer">Transfer / Top Up / Tarik</option>
             </select>
             <select id="filterAccount">
               <option value="all">Semua Akun</option>
@@ -213,23 +234,53 @@
       </section>
     </main>
 
-    <!-- NAVIGASI BAWAH MODERN -->
+    <!-- NAVIGASI BAWAH MODERN (SVG OUTLINE) -->
     <nav class="bottom-nav">
       <button class="nav-btn active" data-tab="tab-home">
-        <span class="nav-ico">🏠</span>
+        <span class="nav-ico">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5"/>
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
+            <path d="M9 21v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"/>
+          </svg>
+        </span>
         <small>Beranda</small>
       </button>
       <button class="nav-btn" data-tab="tab-history">
-        <span class="nav-ico">📋</span>
+        <span class="nav-ico">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 6h13"/>
+            <path d="M8 12h13"/>
+            <path d="M8 18h13"/>
+            <circle cx="3.5" cy="6" r="1"/>
+            <circle cx="3.5" cy="12" r="1"/>
+            <circle cx="3.5" cy="18" r="1"/>
+          </svg>
+        </span>
         <small>Riwayat</small>
       </button>
-      <button id="fabAddTx" class="nav-fab" title="Tambah Transaksi">+</button>
+      <button id="fabAddTx" class="nav-fab" title="Tambah Transaksi" aria-label="Tambah Transaksi">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14"/>
+          <path d="M5 12h14"/>
+        </svg>
+      </button>
       <button class="nav-btn" data-tab="tab-wallets">
-        <span class="nav-ico">💳</span>
+        <span class="nav-ico">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+          </svg>
+        </span>
         <small>Dompet</small>
       </button>
       <button class="nav-btn" data-tab="tab-settings">
-        <span class="nav-ico">⚙️</span>
+        <span class="nav-ico">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </span>
         <small>Setelan</small>
       </button>
     </nav>
@@ -255,6 +306,17 @@
             <label for="typeTransfer">Transfer</label>
           </div>
         </div>
+
+        <!-- PINTAS MODE TRANSFER -->
+        <div class="field hidden" id="transferQuickWrap">
+          <label>Jenis Perpindahan</label>
+          <div class="chip-row" id="transferQuickChips">
+            <button type="button" class="quick-chip active" data-tmode="transfer">Transfer Saldo</button>
+            <button type="button" class="quick-chip" data-tmode="topup">Top Up E-Wallet</button>
+            <button type="button" class="quick-chip" data-tmode="cashout">Tarik Tunai</button>
+          </div>
+        </div>
+
         <div class="field">
           <label for="txAmount">Nominal (Rp)</label>
           <input type="number" id="txAmount" min="1" step="any" placeholder="Contoh: 25000" required />
@@ -264,8 +326,12 @@
           <select id="txAccount" required></select>
         </div>
         <div class="field hidden" id="txToAccountWrap">
-          <label for="txToAccount">Ke Rekening Tujuan</label>
+          <label for="txToAccount" id="txToAccountLabel">Ke Rekening Tujuan</label>
           <select id="txToAccount"></select>
+        </div>
+        <div class="field hidden" id="txAdminFeeWrap">
+          <label for="txAdminFee">Biaya Admin (Rp) — Opsional</label>
+          <input type="number" id="txAdminFee" min="0" step="any" placeholder="0 (otomatis dicatat sebagai pengeluaran)" />
         </div>
         <div class="field" id="txCategoryWrap">
           <div class="field-head">
@@ -282,79 +348,3 @@
           <label for="txNote">Catatan</label>
           <input type="text" id="txNote" placeholder="Keterangan singkat (opsional)" />
         </div>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-danger-outline hidden" id="deleteTxBtn">Hapus</button>
-          <button type="submit" class="btn btn-primary">Simpan</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL REKENING -->
-  <div id="accountModal" class="modal hidden">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <h3 id="accountModalTitle">Tambah Rekening</h3>
-        <button class="icon-btn" data-close="accountModal">✕</button>
-      </div>
-      <form id="accountForm">
-        <input type="hidden" id="accId" />
-        <div class="field">
-          <label for="accName">Nama Rekening / Dompet</label>
-          <input type="text" id="accName" placeholder="Contoh: BCA, BRI, GoPay, Cash" required />
-        </div>
-        <div class="field">
-          <label for="accType">Jenis</label>
-          <select id="accType" required>
-            <option value="bank">Bank</option>
-            <option value="ewallet">E-Wallet</option>
-            <option value="cash">Cash / Tunai</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="accInitial">Saldo Awal (Rp)</label>
-          <input type="number" id="accInitial" step="any" value="0" required />
-        </div>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-danger-outline hidden" id="deleteAccountBtn">Hapus</button>
-          <button type="submit" class="btn btn-primary">Simpan</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL KATEGORI -->
-  <div id="categoryModal" class="modal hidden">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <h3 id="categoryModalTitle">Tambah Kategori</h3>
-        <button class="icon-btn" data-close="categoryModal">✕</button>
-      </div>
-      <form id="categoryForm">
-        <input type="hidden" id="catId" />
-        <div class="field">
-          <label for="catName">Nama Kategori</label>
-          <input type="text" id="catName" placeholder="Contoh: Makan, Bensin, Kopi, Gaji" required />
-        </div>
-        <div class="field">
-          <label for="catType">Untuk Jenis Transaksi</label>
-          <select id="catType" required>
-            <option value="expense">Pengeluaran</option>
-            <option value="income">Pemasukan</option>
-          </select>
-        </div>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-danger-outline hidden" id="deleteCategoryBtn">Hapus</button>
-          <button type="submit" class="btn btn-primary">Simpan</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="toast" class="toast hidden"></div>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./app.js"></script>
-</body>
-</html>
-  

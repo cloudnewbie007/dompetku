@@ -1,10 +1,10 @@
 // ---------- KONFIGURASI SUPABASE ----------
 const SUPABASE_URL = 'https://wtudhxmbmwviuqfzieua.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_hn-vWqcdSvJZ9lD26sMlXg_vjv6bOoN';
-
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const CACHE_KEY_PREFIX = 'dompetku_cloud_cache_';
+const CAT_ICON_KEY_PREFIX = 'dompetku_cat_icons_';
 
 const DEFAULT_ACCOUNTS = [
   { name: 'Cash', type: 'cash', initialBalance: 0 },
@@ -31,12 +31,115 @@ const TAB_HEADERS = {
   'tab-settings': { title: 'Setelan', subtitle: 'Akun, Tema, PIN & Backup' }
 };
 
+// ---------- IKON SVG KATEGORI ----------
+const ICON_PATHS = {
+  auto: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/>',
+  food: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  coffee: '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" x2="6" y1="2" y2="4"/><line x1="10" x2="10" y1="2" y2="4"/>',
+  car: '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+  fuel: '<line x1="3" x2="15" y1="22" y2="22"/><line x1="4" x2="14" y1="9" y2="9"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/>',
+  bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+  bolt: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+  game: '<line x1="6" x2="10" y1="12" y2="12"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="15" x2="15.01" y1="13" y2="13"/><line x1="18" x2="18.01" y1="11" y2="11"/><rect width="20" height="12" x="2" y="6" rx="2"/>',
+  health: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  edu: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+  money: '<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+  gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
+  transfer: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+  tag: '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>'
+};
+
+const ICON_PICKER_OPTIONS = [
+  ['auto', 'Auto'], ['food', 'Makan'], ['coffee', 'Kopi'], ['car', 'Transp'],
+  ['fuel', 'Bensin'], ['bag', 'Belanja'], ['bolt', 'Tagihan'], ['game', 'Hiburan'],
+  ['health', 'Sehat'], ['home', 'Rumah'], ['edu', 'Didik'], ['money', 'Gaji'],
+  ['gift', 'Bonus'], ['tag', 'Lain']
+];
+
+function svgIcon(key, size = 18) {
+  const path = ICON_PATHS[key] || ICON_PATHS.tag;
+  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+}
+
+function getCatIconMap() {
+  if (!currentUser) return {};
+  try { return JSON.parse(localStorage.getItem(CAT_ICON_KEY_PREFIX + currentUser.id) || '{}'); }
+  catch { return {}; }
+}
+
+function setCatIconOverride(catName, type, iconKey) {
+  if (!currentUser) return;
+  const map = getCatIconMap();
+  const key = `${type}:${catName.toLowerCase()}`;
+  if (!iconKey || iconKey === 'auto') delete map[key];
+  else map[key] = iconKey;
+  localStorage.setItem(CAT_ICON_KEY_PREFIX + currentUser.id, JSON.stringify(map));
+}
+
+function resolveCategoryIconKey(catName, type = 'expense') {
+  const name = (catName || '').toLowerCase();
+  const map = getCatIconMap();
+  const override = map[`${type}:${name}`];
+  if (override && ICON_PATHS[override]) return override;
+
+  if (type === 'transfer' || name.includes('transfer') || name.includes('top up') || name.includes('tarik')) return 'transfer';
+  if (/kopi|coffee|cafe|minum|teh|boba/.test(name)) return 'coffee';
+  if (/makan|kuliner|resto|snack|sarapan|nasi|mie|bakso/.test(name)) return 'food';
+  if (/bensin|pertamax|pertalite|bbm|spbu/.test(name)) return 'fuel';
+  if (/transport|ojol|gojek|grab|parkir|tol|kereta|bus|taxi|motor|mobil/.test(name)) return 'car';
+  if (/belanja|shop|baju|mall|grocer|pasar|mart|shopee|tokped/.test(name)) return 'bag';
+  if (/tagihan|listrik|pln|air|pdam|wifi|internet|pulsa|kuota|cicil|admin/.test(name)) return 'bolt';
+  if (/hiburan|game|nonton|bioskop|netflix|spotify|wisata|libur/.test(name)) return 'game';
+  if (/sehat|obat|dokter|rs|apotik|gym|olahraga/.test(name)) return 'health';
+  if (/rumah|kos|kontrak|sewa/.test(name)) return 'home';
+  if (/kuliah|buku|kursus|sekolah|pendidikan/.test(name)) return 'edu';
+  if (/bonus|hadiah|gift|thr|angpao/.test(name)) return 'gift';
+  if (/gaji|salary|upah|pendapatan|jual|freelance|profit|dividen/.test(name)) return 'money';
+  return 'tag';
+}
+
+// ---------- BADGE LOGO REKENING OTOMATIS ----------
+const ACCOUNT_BRANDS = [
+  { match: /bca/, label: 'BCA', bg: '#005baa' },
+  { match: /bri/, label: 'BRI', bg: '#00529c' },
+  { match: /bni/, label: 'BNI', bg: '#f15a24' },
+  { match: /mandiri|livin/, label: 'MDR', bg: '#003d79' },
+  { match: /jago/, label: 'JGO', bg: '#f97316' },
+  { match: /seabank|sea bank/, label: 'SEA', bg: '#ee4d2d' },
+  { match: /bsi/, label: 'BSI', bg: '#00a39d' },
+  { match: /cimb/, label: 'CMB', bg: '#790008' },
+  { match: /permata/, label: 'PMT', bg: '#15803d' },
+  { match: /blu/, label: 'BLU', bg: '#0284c7' },
+  { match: /gopay|go-pay/, label: 'GP', bg: '#00aed6' },
+  { match: /ovo/, label: 'OVO', bg: '#4c3494' },
+  { match: /dana/, label: 'DNA', bg: '#118eea' },
+  { match: /shopeepay|spay|shopee/, label: 'SPY', bg: '#ee4d2d' },
+  { match: /linkaja/, label: 'LKA', bg: '#dc2626' },
+  { match: /cash|tunai|dompet/, label: 'CASH', bg: '#059669', isIcon: true }
+];
+
+function accountBadgeHtml(acc, sizeClass = '') {
+  const name = (acc?.name || '').trim();
+  const low = name.toLowerCase();
+  const brand = ACCOUNT_BRANDS.find((b) => b.match.test(low));
+  if (brand) {
+    const content = brand.isIcon ? svgIcon('money', sizeClass ? 20 : 17) : brand.label;
+    return `<span class="acc-badge ${sizeClass}" style="background:${brand.bg}">${content}</span>`;
+  }
+  const fallbackBg = acc?.type === 'bank' ? '#2563eb' : acc?.type === 'ewallet' ? '#7c3aed' : '#059669';
+  const initials = name.replace(/[^a-zA-Z0-9]/g, '').slice(0, 3).toUpperCase() || 'ACC';
+  return `<span class="acc-badge ${sizeClass}" style="background:${fallbackBg}">${escapeHtml(initials)}</span>`;
+}
+
+// ---------- STATE ----------
 let currentUser = null;
-let authMode = 'login'; // 'login' | 'register'
-let pinMode = 'unlock'; // 'unlock' | 'set'
+let authMode = 'login';
+let pinMode = 'unlock';
 let pinBuffer = '';
 let pinFirstEntry = '';
 let quickAddFromTx = false;
+let transferMode = 'transfer'; // 'transfer' | 'topup' | 'cashout'
 let realtimeChannel = null;
 
 let state = {
@@ -59,8 +162,7 @@ function saveCache() {
 function loadCache(userId) {
   try {
     const raw = localStorage.getItem(CACHE_KEY_PREFIX + userId);
-    if (!raw) return null;
-    return JSON.parse(raw);
+    return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
   }
@@ -77,8 +179,7 @@ function applyTheme(theme) {
 }
 
 function formatRp(num) {
-  const n = Number(num) || 0;
-  return 'Rp ' + Math.round(n).toLocaleString('id-ID');
+  return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
 }
 
 function currentMonthValue() {
@@ -119,7 +220,6 @@ async function hashPin(pin) {
   return btoa('dk_' + pin);
 }
 
-// ---------- MAPPING DB <-> APP ----------
 const dbToAcc = (r) => ({ id: r.id, name: r.name, type: r.type, initialBalance: Number(r.initial_balance) || 0 });
 const dbToCat = (r) => ({ id: r.id, name: r.name, type: r.type });
 const dbToTx = (r) => ({
@@ -154,11 +254,7 @@ async function syncFromCloud({ showFeedback = false, checkPinOnInit = false } = 
 
     if (!accounts.length && !transactions.length) {
       const seedAcc = DEFAULT_ACCOUNTS.map((a) => ({
-        id: genId('acc'),
-        user_id: currentUser.id,
-        name: a.name,
-        type: a.type,
-        initial_balance: a.initialBalance
+        id: genId('acc'), user_id: currentUser.id, name: a.name, type: a.type, initial_balance: a.initialBalance
       }));
       const { data: insertedAcc } = await sb.from('accounts').insert(seedAcc).select();
       if (insertedAcc) accounts = insertedAcc.map(dbToAcc);
@@ -166,10 +262,7 @@ async function syncFromCloud({ showFeedback = false, checkPinOnInit = false } = 
 
     if (!categories.length) {
       const seedCat = DEFAULT_CATEGORIES.map((c) => ({
-        id: genId('cat'),
-        user_id: currentUser.id,
-        name: c.name,
-        type: c.type
+        id: genId('cat'), user_id: currentUser.id, name: c.name, type: c.type
       }));
       const { data: insertedCat } = await sb.from('categories').insert(seedCat).select();
       if (insertedCat) categories = insertedCat.map(dbToCat);
@@ -189,9 +282,7 @@ async function syncFromCloud({ showFeedback = false, checkPinOnInit = false } = 
     applyTheme(state.settings.theme);
     renderAll();
 
-    if (checkPinOnInit && state.settings.pinHash) {
-      openPinScreen('unlock');
-    }
+    if (checkPinOnInit && state.settings.pinHash) openPinScreen('unlock');
     if (showFeedback) showToast('Data tersinkron dengan cloud.');
   } catch (err) {
     console.error('Sync error:', err);
@@ -308,11 +399,9 @@ function computeAccountBalances() {
   state.accounts.forEach((a) => { map[a.id] = Number(a.initialBalance) || 0; });
   state.transactions.forEach((tx) => {
     const amt = Number(tx.amount) || 0;
-    if (tx.type === 'income' && map[tx.accountId] !== undefined) {
-      map[tx.accountId] += amt;
-    } else if (tx.type === 'expense' && map[tx.accountId] !== undefined) {
-      map[tx.accountId] -= amt;
-    } else if (tx.type === 'transfer') {
+    if (tx.type === 'income' && map[tx.accountId] !== undefined) map[tx.accountId] += amt;
+    else if (tx.type === 'expense' && map[tx.accountId] !== undefined) map[tx.accountId] -= amt;
+    else if (tx.type === 'transfer') {
       if (map[tx.accountId] !== undefined) map[tx.accountId] -= amt;
       if (map[tx.toAccountId] !== undefined) map[tx.toAccountId] += amt;
     }
@@ -325,21 +414,25 @@ function txItemHtml(tx, accMap) {
   const accName = accMap[tx.accountId] || 'Akun';
   const toName = accMap[tx.toAccountId] || 'Akun';
   const title = tx.type === 'transfer'
-    ? `Transfer: ${escapeHtml(accName)} → ${escapeHtml(toName)}`
+    ? (tx.note ? `${escapeHtml(tx.note)}` : `Transfer: ${escapeHtml(accName)} → ${escapeHtml(toName)}`)
     : escapeHtml(tx.note || tx.category || (tx.type === 'income' ? 'Pemasukan' : 'Pengeluaran'));
   const dateStr = new Date(tx.date).toLocaleString('id-ID', {
     day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
   });
   const sign = tx.type === 'income' ? '+' : tx.type === 'expense' ? '-' : '';
   const sub = tx.type === 'transfer'
-    ? dateStr
+    ? `${escapeHtml(accName)} → ${escapeHtml(toName)} · ${dateStr}`
     : `${escapeHtml(tx.category || 'Lainnya')} · ${escapeHtml(accName)} · ${dateStr}`;
+  const iconKey = resolveCategoryIconKey(tx.category || tx.note, tx.type);
 
   return `
     <div class="tx-item" data-edit-tx="${tx.id}">
-      <div class="tx-left">
-        <div class="tx-title">${title}</div>
-        <div class="tx-meta">${sub}</div>
+      <div class="tx-row-left">
+        <span class="tx-ico-badge ${tx.type}">${svgIcon(iconKey, 18)}</span>
+        <div class="tx-left">
+          <div class="tx-title">${title}</div>
+          <div class="tx-meta">${sub}</div>
+        </div>
       </div>
       <div class="tx-amount ${tx.type}">${sign}${formatRp(tx.amount)}</div>
     </div>
@@ -362,42 +455,60 @@ function renderAll() {
   document.getElementById('monthlyIncome').textContent = formatRp(mInc);
   document.getElementById('monthlyExpense').textContent = formatRp(mExp);
 
+  // Strip akun di Beranda dengan badge logo otomatis
   document.getElementById('accountStrip').innerHTML = state.accounts.map((a) => `
     <div class="acc-chip">
-      <small>${typeLabel(a.type)}</small>
-      <div class="acc-name">${escapeHtml(a.name)}</div>
+      <div class="acc-chip-head">
+        ${accountBadgeHtml(a)}
+        <div>
+          <div class="acc-name">${escapeHtml(a.name)}</div>
+          <small>${typeLabel(a.type)}</small>
+        </div>
+      </div>
       <div class="acc-bal">${formatRp(balances[a.id] || 0)}</div>
     </div>
   `).join('');
 
+  // List akun di tab Dompet
   document.getElementById('accountList').innerHTML = state.accounts.map((a) => `
     <div class="acc-row" data-edit-acc="${a.id}">
-      <div>
-        <div class="tx-title">${escapeHtml(a.name)}</div>
-        <div class="tx-meta">${typeLabel(a.type)} · Saldo awal: ${formatRp(a.initialBalance)}</div>
+      <div class="acc-row-left">
+        ${accountBadgeHtml(a, 'lg')}
+        <div>
+          <div class="tx-title">${escapeHtml(a.name)}</div>
+          <div class="tx-meta">${typeLabel(a.type)} · Saldo awal: ${formatRp(a.initialBalance)}</div>
+        </div>
       </div>
       <strong>${formatRp(balances[a.id] || 0)}</strong>
     </div>
   `).join('');
 
+  // List kategori di tab Dompet dengan ikon SVG
+  const renderCatPill = (c) => `
+    <button type="button" class="cat-pill ${c.type}" data-edit-cat="${c.id}">
+      <span class="cat-pill-ico">${svgIcon(resolveCategoryIconKey(c.name, c.type), 13)}</span>
+      <span>${escapeHtml(c.name)}</span>
+    </button>
+  `;
   const expCats = state.categories.filter((c) => c.type === 'expense');
   const incCats = state.categories.filter((c) => c.type === 'income');
   document.getElementById('expenseCategoryList').innerHTML = expCats.length
-    ? expCats.map((c) => `<button type="button" class="cat-pill expense" data-edit-cat="${c.id}">${escapeHtml(c.name)}</button>`).join('')
+    ? expCats.map(renderCatPill).join('')
     : `<span class="muted small">Belum ada kategori pengeluaran.</span>`;
   document.getElementById('incomeCategoryList').innerHTML = incCats.length
-    ? incCats.map((c) => `<button type="button" class="cat-pill income" data-edit-cat="${c.id}">${escapeHtml(c.name)}</button>`).join('')
+    ? incCats.map(renderCatPill).join('')
     : `<span class="muted small">Belum ada kategori pemasukan.</span>`;
 
-  const accOptions = state.accounts.map((a) => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('');
+  // Select rekening
+  const accOptions = state.accounts.map((a) => `<option value="${a.id}">${escapeHtml(a.name)} (${typeLabel(a.type)})</option>`).join('');
   const filterAcc = document.getElementById('filterAccount');
   const prevFilterAcc = filterAcc.value || 'all';
   filterAcc.innerHTML = `<option value="all">Semua Akun</option>` + accOptions;
   filterAcc.value = state.accounts.some((a) => a.id === prevFilterAcc) ? prevFilterAcc : 'all';
-
   document.getElementById('txAccount').innerHTML = accOptions;
   document.getElementById('txToAccount').innerHTML = accOptions;
 
+  // Select filter kategori
   const filterCat = document.getElementById('filterCategory');
   const prevFilterCat = filterCat.value || 'all';
   const uniqueCatNames = [...new Set([
@@ -405,7 +516,7 @@ function renderAll() {
     ...state.transactions.map((t) => t.category).filter(Boolean)
   ])];
   filterCat.innerHTML = `<option value="all">Semua Kategori</option>` +
-    uniqueCatNames.map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+    uniqueCatNames.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
   filterCat.value = uniqueCatNames.includes(prevFilterCat) ? prevFilterCat : 'all';
 
   document.getElementById('themeSelect').value = state.settings.theme || 'auto';
@@ -418,8 +529,7 @@ function renderTransactions() {
   const accMap = Object.fromEntries(state.accounts.map((a) => [a.id, a.name]));
   const sortedAll = [...state.transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
 
-  const recentList = document.getElementById('recentTxList');
-  recentList.innerHTML = sortedAll.length
+  document.getElementById('recentTxList').innerHTML = sortedAll.length
     ? sortedAll.slice(0, 5).map((tx) => txItemHtml(tx, accMap)).join('')
     : `<div class="empty-state">Belum ada transaksi. Ketuk tombol <strong>+</strong> di bawah untuk mencatat.</div>`;
 
@@ -452,21 +562,85 @@ function populateTxCategoryOptions(type, selectedName = '') {
   const cats = state.categories.filter((c) => c.type === type);
   const names = cats.map((c) => c.name);
   if (selectedName && !names.includes(selectedName)) names.push(selectedName);
-
   select.innerHTML = names.length
     ? names.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('')
     : `<option value="Lainnya">Lainnya</option>`;
-
   if (selectedName) select.value = selectedName;
+}
+
+// ---------- ICON PICKER RENDER ----------
+function renderIconPicker(selectedKey = 'auto') {
+  const container = document.getElementById('catIconPicker');
+  container.innerHTML = ICON_PICKER_OPTIONS.map(([key, label]) => `
+    <button type="button" class="icon-pick-btn ${key === selectedKey ? 'active' : ''}" data-pick-icon="${key}">
+      ${svgIcon(key, 17)}
+      <span>${label}</span>
+    </button>
+  `).join('');
+  document.getElementById('catIcon').value = selectedKey;
+}
+
+// ---------- TRANSFER QUICK MODES ----------
+function applyTransferMode(mode, isUserClick = false) {
+  transferMode = mode;
+  document.querySelectorAll('#transferQuickChips .quick-chip').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.tmode === mode);
+  });
+
+  const fromSel = document.getElementById('txAccount');
+  const toSel = document.getElementById('txToAccount');
+  const noteInput = document.getElementById('txNote');
+
+  if (mode === 'topup') {
+    document.getElementById('txAccountLabel').textContent = 'Dari Rekening (Sumber)';
+    document.getElementById('txToAccountLabel').textContent = 'Ke E-Wallet Tujuan';
+    if (isUserClick) {
+      const bank = state.accounts.find((a) => a.type === 'bank') || state.accounts[0];
+      const ewallet = state.accounts.find((a) => a.type === 'ewallet') || state.accounts.find((a) => a.id !== bank?.id);
+      if (bank) fromSel.value = bank.id;
+      if (ewallet) toSel.value = ewallet.id;
+      if (!noteInput.value || /^(Top Up|Tarik Tunai|Transfer)/i.test(noteInput.value)) {
+        noteInput.value = `Top Up ${ewallet ? ewallet.name : 'E-Wallet'}`;
+      }
+    }
+  } else if (mode === 'cashout') {
+    document.getElementById('txAccountLabel').textContent = 'Dari Bank / E-Wallet';
+    document.getElementById('txToAccountLabel').textContent = 'Masuk ke Rekening Tunai';
+    if (isUserClick) {
+      const cash = state.accounts.find((a) => a.type === 'cash');
+      const source = state.accounts.find((a) => a.type === 'bank') || state.accounts.find((a) => a.id !== cash?.id) || state.accounts[0];
+      if (source) fromSel.value = source.id;
+      if (cash) toSel.value = cash.id;
+      if (!noteInput.value || /^(Top Up|Tarik Tunai|Transfer)/i.test(noteInput.value)) {
+        noteInput.value = `Tarik Tunai dari ${source ? source.name : 'Rekening'}`;
+      }
+    }
+  } else {
+    document.getElementById('txAccountLabel').textContent = 'Dari Rekening';
+    document.getElementById('txToAccountLabel').textContent = 'Ke Rekening Tujuan';
+    if (isUserClick && /^(Top Up|Tarik Tunai)/i.test(noteInput.value)) {
+      noteInput.value = '';
+    }
+  }
 }
 
 // ---------- MODALS ----------
 function syncTxTypeUI(selectedCat = '') {
   const type = document.querySelector('input[name="txType"]:checked').value;
-  document.getElementById('txToAccountWrap').classList.toggle('hidden', type !== 'transfer');
-  document.getElementById('txCategoryWrap').classList.toggle('hidden', type === 'transfer');
-  document.getElementById('txAccountLabel').textContent = type === 'transfer' ? 'Dari Rekening' : 'Rekening / Dompet';
-  if (type !== 'transfer') populateTxCategoryOptions(type, selectedCat);
+  const isTransfer = type === 'transfer';
+  const isEditing = !!document.getElementById('txId').value;
+
+  document.getElementById('transferQuickWrap').classList.toggle('hidden', !isTransfer);
+  document.getElementById('txToAccountWrap').classList.toggle('hidden', !isTransfer);
+  document.getElementById('txAdminFeeWrap').classList.toggle('hidden', !isTransfer || isEditing);
+  document.getElementById('txCategoryWrap').classList.toggle('hidden', isTransfer);
+
+  if (isTransfer) {
+    applyTransferMode(transferMode, false);
+  } else {
+    document.getElementById('txAccountLabel').textContent = 'Rekening / Dompet';
+    populateTxCategoryOptions(type, selectedCat);
+  }
 }
 
 function openTxModal(tx = null) {
@@ -474,15 +648,21 @@ function openTxModal(tx = null) {
     showToast('Tambahkan minimal 1 rekening dulu di tab Dompet.');
     return;
   }
+  transferMode = 'transfer';
   document.getElementById('txModalTitle').textContent = tx ? 'Edit Transaksi' : 'Tambah Transaksi';
   document.getElementById('txId').value = tx ? tx.id : '';
   document.querySelector(`input[name="txType"][value="${tx ? tx.type : 'expense'}"]`).checked = true;
   document.getElementById('txAmount').value = tx ? tx.amount : '';
+  document.getElementById('txAdminFee').value = '';
   document.getElementById('txAccount').value = tx ? tx.accountId : state.accounts[0].id;
   document.getElementById('txToAccount').value = tx && tx.toAccountId ? tx.toAccountId : (state.accounts[1]?.id || state.accounts[0].id);
   document.getElementById('txDate').value = tx ? toDatetimeLocal(tx.date) : toDatetimeLocal();
   document.getElementById('txNote').value = tx ? (tx.note || '') : '';
   document.getElementById('deleteTxBtn').classList.toggle('hidden', !tx);
+  if (tx && tx.type === 'transfer') {
+    const n = (tx.note || '').toLowerCase();
+    transferMode = n.includes('top up') ? 'topup' : n.includes('tarik') ? 'cashout' : 'transfer';
+  }
   syncTxTypeUI(tx ? (tx.category || '') : '');
   document.getElementById('txModal').classList.remove('hidden');
 }
@@ -503,6 +683,8 @@ function openCategoryModal(cat = null, defaultType = 'expense') {
   document.getElementById('catName').value = cat ? cat.name : '';
   document.getElementById('catType').value = cat ? cat.type : defaultType;
   document.getElementById('deleteCategoryBtn').classList.toggle('hidden', !cat);
+  const existingOverride = cat ? (getCatIconMap()[`${cat.type}:${cat.name.toLowerCase()}`] || 'auto') : 'auto';
+  renderIconPicker(existingOverride);
   document.getElementById('categoryModal').classList.remove('hidden');
 }
 
@@ -571,12 +753,8 @@ function switchTab(tabId) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-document.querySelectorAll('.nav-btn').forEach((btn) => {
-  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-});
-document.querySelectorAll('[data-jump-tab]').forEach((btn) => {
-  btn.addEventListener('click', () => switchTab(btn.dataset.jumpTab));
-});
+document.querySelectorAll('.nav-btn').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+document.querySelectorAll('[data-jump-tab]').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.jumpTab)));
 
 document.getElementById('fabAddTx').addEventListener('click', () => openTxModal());
 document.getElementById('openAddAccountBtn').addEventListener('click', () => openAccountModal());
@@ -598,6 +776,18 @@ document.querySelectorAll('[data-close]').forEach((btn) => {
 });
 
 document.querySelectorAll('input[name="txType"]').forEach((r) => r.addEventListener('change', () => syncTxTypeUI()));
+
+document.getElementById('transferQuickChips').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-tmode]');
+  if (!btn) return;
+  applyTransferMode(btn.dataset.tmode, true);
+});
+
+document.getElementById('catIconPicker').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-pick-icon]');
+  if (!btn) return;
+  renderIconPicker(btn.dataset.pickIcon);
+});
 
 document.getElementById('syncBtn').addEventListener('click', () => syncFromCloud({ showFeedback: true }));
 document.getElementById('manualSyncBtn').addEventListener('click', () => syncFromCloud({ showFeedback: true }));
@@ -659,57 +849,74 @@ document.getElementById('accountList').addEventListener('click', (e) => {
   });
 });
 
+// Simpan Transaksi (termasuk Transfer / Top Up / Tarik Tunai + Biaya Admin)
 document.getElementById('txForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!currentUser) return;
-  const id = document.getElementById('txId').value || genId('tx');
+  const existingId = document.getElementById('txId').value;
+  const id = existingId || genId('tx');
   const type = document.querySelector('input[name="txType"]:checked').value;
   const amount = Number(document.getElementById('txAmount').value);
   const accountId = document.getElementById('txAccount').value;
   const toAccountId = type === 'transfer' ? document.getElementById('txToAccount').value : null;
+  const txDate = document.getElementById('txDate').value;
+  const adminFee = type === 'transfer' && !existingId ? (Number(document.getElementById('txAdminFee').value) || 0) : 0;
 
   if (type === 'transfer' && accountId === toAccountId) {
     showToast('Rekening tujuan harus berbeda.');
     return;
   }
 
+  let category = type === 'transfer'
+    ? (transferMode === 'topup' ? 'Top Up' : transferMode === 'cashout' ? 'Tarik Tunai' : 'Transfer')
+    : (document.getElementById('txCategory').value || 'Lainnya');
+  let note = document.getElementById('txNote').value.trim();
+
   const dbRow = {
-    id,
-    user_id: currentUser.id,
-    type,
-    amount,
-    account_id: accountId,
-    to_account_id: toAccountId,
-    category: type === 'transfer' ? 'Transfer' : (document.getElementById('txCategory').value || 'Lainnya'),
-    tx_date: document.getElementById('txDate').value,
-    note: document.getElementById('txNote').value.trim()
+    id, user_id: currentUser.id, type, amount,
+    account_id: accountId, to_account_id: toAccountId,
+    category, tx_date: txDate, note
   };
 
-  const { error } = await sb.from('transactions').upsert(dbRow);
+  const rowsToSave = [dbRow];
+  if (adminFee > 0) {
+    rowsToSave.push({
+      id: genId('tx'),
+      user_id: currentUser.id,
+      type: 'expense',
+      amount: adminFee,
+      account_id: accountId,
+      to_account_id: null,
+      category: 'Tagihan',
+      tx_date: txDate,
+      note: `Biaya Admin ${category}${note ? ` (${note})` : ''}`
+    });
+  }
+
+  const { error } = await sb.from('transactions').upsert(rowsToSave);
   if (error) {
     showToast('Gagal menyimpan transaksi: ' + error.message);
     return;
   }
 
-  const localItem = dbToTx(dbRow);
-  const idx = state.transactions.findIndex((t) => t.id === id);
-  if (idx !== -1) state.transactions[idx] = localItem;
-  else state.transactions.push(localItem);
+  rowsToSave.forEach((row) => {
+    const localItem = dbToTx(row);
+    const idx = state.transactions.findIndex((t) => t.id === row.id);
+    if (idx !== -1) state.transactions[idx] = localItem;
+    else state.transactions.push(localItem);
+  });
 
   saveCache();
   renderAll();
   document.getElementById('txModal').classList.add('hidden');
-  showToast(idx !== -1 ? 'Transaksi diperbarui.' : 'Transaksi ditambahkan.');
+  showToast(existingId ? 'Transaksi diperbarui.' : adminFee > 0 ? 'Transaksi & biaya admin dicatat.' : 'Transaksi ditambahkan.');
 });
 
 document.getElementById('deleteTxBtn').addEventListener('click', async () => {
   const id = document.getElementById('txId').value;
   if (!id || !confirm('Hapus transaksi ini?')) return;
   const { error } = await sb.from('transactions').delete().eq('id', id);
-  if (error) {
-    showToast('Gagal menghapus: ' + error.message);
-    return;
-  }
+  if (error) { showToast('Gagal menghapus: ' + error.message); return; }
   state.transactions = state.transactions.filter((t) => t.id !== id);
   saveCache();
   renderAll();
@@ -717,23 +924,19 @@ document.getElementById('deleteTxBtn').addEventListener('click', async () => {
   showToast('Transaksi dihapus.');
 });
 
+// Simpan & Hapus Rekening
 document.getElementById('accountForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!currentUser) return;
   const id = document.getElementById('accId').value || genId('acc');
   const dbRow = {
-    id,
-    user_id: currentUser.id,
+    id, user_id: currentUser.id,
     name: document.getElementById('accName').value.trim(),
     type: document.getElementById('accType').value,
     initial_balance: Number(document.getElementById('accInitial').value) || 0
   };
-
   const { error } = await sb.from('accounts').upsert(dbRow);
-  if (error) {
-    showToast('Gagal menyimpan rekening: ' + error.message);
-    return;
-  }
+  if (error) { showToast('Gagal menyimpan rekening: ' + error.message); return; }
 
   const localItem = dbToAcc(dbRow);
   const idx = state.accounts.findIndex((a) => a.id === id);
@@ -748,17 +951,13 @@ document.getElementById('accountForm').addEventListener('submit', async (e) => {
 
 document.getElementById('deleteAccountBtn').addEventListener('click', async () => {
   const id = document.getElementById('accId').value;
-  const used = state.transactions.some((t) => t.accountId === id || t.toAccountId === id);
-  if (used) {
+  if (state.transactions.some((t) => t.accountId === id || t.toAccountId === id)) {
     showToast('Tidak bisa hapus rekening yang masih dipakai transaksi.');
     return;
   }
   if (!confirm('Hapus rekening ini?')) return;
   const { error } = await sb.from('accounts').delete().eq('id', id);
-  if (error) {
-    showToast('Gagal menghapus: ' + error.message);
-    return;
-  }
+  if (error) { showToast('Gagal menghapus: ' + error.message); return; }
   state.accounts = state.accounts.filter((a) => a.id !== id);
   saveCache();
   renderAll();
@@ -766,29 +965,24 @@ document.getElementById('deleteAccountBtn').addEventListener('click', async () =
   showToast('Rekening dihapus.');
 });
 
+// Simpan & Hapus Kategori (+ Ikon Manual / Auto)
 document.getElementById('categoryForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!currentUser) return;
   const id = document.getElementById('catId').value;
   const name = document.getElementById('catName').value.trim();
   const type = document.getElementById('catType').value;
+  const chosenIcon = document.getElementById('catIcon').value || 'auto';
   if (!name) return;
 
-  const duplicate = state.categories.some(
-    (c) => c.id !== id && c.type === type && c.name.toLowerCase() === name.toLowerCase()
-  );
-  if (duplicate) {
+  if (state.categories.some((c) => c.id !== id && c.type === type && c.name.toLowerCase() === name.toLowerCase())) {
     showToast('Kategori dengan nama tersebut sudah ada.');
     return;
   }
 
   const finalId = id || genId('cat');
-  const dbRow = { id: finalId, user_id: currentUser.id, name, type };
-  const { error } = await sb.from('categories').upsert(dbRow);
-  if (error) {
-    showToast('Gagal menyimpan kategori: ' + error.message);
-    return;
-  }
+  const { error } = await sb.from('categories').upsert({ id: finalId, user_id: currentUser.id, name, type });
+  if (error) { showToast('Gagal menyimpan kategori: ' + error.message); return; }
 
   if (id) {
     const idx = state.categories.findIndex((c) => c.id === id);
@@ -796,11 +990,10 @@ document.getElementById('categoryForm').addEventListener('submit', async (e) => 
       const oldName = state.categories[idx].name;
       const oldType = state.categories[idx].type;
       state.categories[idx] = { id, name, type };
-      if (oldName !== name) {
+      if (oldName !== name || oldType !== type) {
+        setCatIconOverride(oldName, oldType, 'auto');
         await sb.from('transactions').update({ category: name }).eq('type', oldType).eq('category', oldName);
-        state.transactions.forEach((tx) => {
-          if (tx.type === oldType && tx.category === oldName) tx.category = name;
-        });
+        state.transactions.forEach((tx) => { if (tx.type === oldType && tx.category === oldName) tx.category = name; });
       }
     }
     showToast('Kategori diperbarui.');
@@ -809,6 +1002,7 @@ document.getElementById('categoryForm').addEventListener('submit', async (e) => 
     showToast('Kategori ditambahkan.');
   }
 
+  setCatIconOverride(name, type, chosenIcon);
   saveCache();
   renderAll();
   if (quickAddFromTx) {
@@ -823,10 +1017,7 @@ document.getElementById('deleteCategoryBtn').addEventListener('click', async () 
   const id = document.getElementById('catId').value;
   if (!id || !confirm('Hapus kategori ini? (Transaksi lama tetap tersimpan)')) return;
   const { error } = await sb.from('categories').delete().eq('id', id);
-  if (error) {
-    showToast('Gagal menghapus: ' + error.message);
-    return;
-  }
+  if (error) { showToast('Gagal menghapus: ' + error.message); return; }
   state.categories = state.categories.filter((c) => c.id !== id);
   saveCache();
   renderAll();
@@ -837,10 +1028,7 @@ document.getElementById('deleteCategoryBtn').addEventListener('click', async () 
 // PIN controls
 document.getElementById('setPinBtn').addEventListener('click', () => openPinScreen('set'));
 document.getElementById('lockNowBtn').addEventListener('click', () => {
-  if (!state.settings.pinHash) {
-    showToast('Aktifkan PIN dulu di tab Setelan.');
-    return;
-  }
+  if (!state.settings.pinHash) { showToast('Aktifkan PIN dulu di tab Setelan.'); return; }
   openPinScreen('unlock');
 });
 document.getElementById('removePinBtn').addEventListener('click', async () => {
@@ -869,7 +1057,7 @@ document.querySelector('.numpad').addEventListener('click', (e) => {
   }
 });
 
-// Backup & Restore JSON ke Cloud
+// Backup & Restore JSON
 document.getElementById('exportBtn').addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -888,42 +1076,24 @@ document.getElementById('importInput').addEventListener('change', (e) => {
   reader.onload = async () => {
     try {
       const data = JSON.parse(reader.result);
-      if (!Array.isArray(data.accounts) || !Array.isArray(data.transactions)) {
-        throw new Error('Format tidak valid');
+      if (!Array.isArray(data.accounts) || !Array.isArray(data.transactions)) throw new Error('Format tidak valid');
+      if (data.accounts.length) {
+        await sb.from('accounts').upsert(data.accounts.map((a) => ({
+          id: a.id || genId('acc'), user_id: currentUser.id, name: a.name, type: a.type, initial_balance: Number(a.initialBalance) || 0
+        })));
       }
-
-      const accRows = data.accounts.map((a) => ({
-        id: a.id || genId('acc'),
-        user_id: currentUser.id,
-        name: a.name,
-        type: a.type,
-        initial_balance: Number(a.initialBalance) || 0
-      }));
-      if (accRows.length) await sb.from('accounts').upsert(accRows);
-
       if (Array.isArray(data.categories) && data.categories.length) {
-        const catRows = data.categories.map((c) => ({
-          id: c.id || genId('cat'),
-          user_id: currentUser.id,
-          name: c.name,
-          type: c.type
-        }));
-        await sb.from('categories').upsert(catRows);
+        await sb.from('categories').upsert(data.categories.map((c) => ({
+          id: c.id || genId('cat'), user_id: currentUser.id, name: c.name, type: c.type
+        })));
       }
-
-      const txRows = data.transactions.map((t) => ({
-        id: t.id || genId('tx'),
-        user_id: currentUser.id,
-        type: t.type,
-        amount: Number(t.amount) || 0,
-        account_id: t.accountId,
-        to_account_id: t.toAccountId || null,
-        category: t.category || 'Lainnya',
-        tx_date: t.date,
-        note: t.note || ''
-      }));
-      if (txRows.length) await sb.from('transactions').upsert(txRows);
-
+      if (data.transactions.length) {
+        await sb.from('transactions').upsert(data.transactions.map((t) => ({
+          id: t.id || genId('tx'), user_id: currentUser.id, type: t.type, amount: Number(t.amount) || 0,
+          account_id: t.accountId, to_account_id: t.toAccountId || null,
+          category: t.category || 'Lainnya', tx_date: t.date, note: t.note || ''
+        })));
+      }
       await syncFromCloud();
       showToast('Data backup berhasil diimpor ke cloud.');
     } catch {
@@ -938,11 +1108,8 @@ document.getElementById('importInput').addEventListener('change', (e) => {
 (async function init() {
   applyTheme('auto');
   const { data: { session } } = await sb.auth.getSession();
-  if (session && session.user) {
-    await enterApp(session.user, true);
-  } else {
-    exitAppToAuth();
-  }
+  if (session && session.user) await enterApp(session.user, true);
+  else exitAppToAuth();
 })();
 
 if ('serviceWorker' in navigator) {
